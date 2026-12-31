@@ -276,61 +276,103 @@ export function SettingsModal({
               </p>
             )}
 
-            {configSource !== 'env' && (
-              <form onSubmit={handleConnect} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                <div className="field">
-                  <label htmlFor="sb-url-input">Project URL</label>
-                  <input
-                    id="sb-url-input"
-                    className="input"
-                    placeholder="https://your-project.supabase.co"
-                    value={sbUrl}
-                    onChange={(e) => setSbUrl(e.target.value)}
-                  />
-                </div>
-                <div className="field">
-                  <label htmlFor="sb-key-input">Anon / Publishable Key</label>
-                  <input
-                    id="sb-key-input"
-                    className="input"
-                    placeholder="eyJhbGciOi..."
-                    value={sbKey}
-                    onChange={(e) => setSbKey(e.target.value)}
-                  />
-                </div>
-                <div className="row-inline">
-                  <button type="submit" className="btn btn-primary btn-sm">
-                    Save & Connect
-                  </button>
-                  {configSource === 'local' && currentConfig && (
-                    <button
-                      type="button"
-                      className="btn btn-ghost btn-sm"
-                      onClick={() => {
-                        setSbUrl('');
-                        setSbKey('');
-                        onSaveSupabaseConfig(null);
-                      }}
-                    >
-                      Disconnect
+            {configSource !== 'env' && configSource !== 'file' && (
+              <>
+                <form onSubmit={handleConnect} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  <div className="field">
+                    <label htmlFor="sb-url-input">Project URL</label>
+                    <input
+                      id="sb-url-input"
+                      className="input"
+                      placeholder="https://your-project.supabase.co"
+                      value={sbUrl}
+                      onChange={(e) => setSbUrl(e.target.value)}
+                    />
+                  </div>
+                  <div className="field">
+                    <label htmlFor="sb-key-input">Anon / Publishable Key</label>
+                    <input
+                      id="sb-key-input"
+                      className="input"
+                      placeholder="sb_publishable_... or eyJhbGciOi..."
+                      value={sbKey}
+                      onChange={(e) => setSbKey(e.target.value)}
+                    />
+                  </div>
+                  <div className="row-inline">
+                    <button type="submit" className="btn btn-primary btn-sm">
+                      Save & Connect
                     </button>
-                  )}
-                </div>
-              </form>
+                    {configSource === 'local' && currentConfig && (
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-sm"
+                        onClick={() => {
+                          setSbUrl('');
+                          setSbKey('');
+                          onSaveSupabaseConfig(null);
+                        }}
+                      >
+                        Disconnect
+                      </button>
+                    )}
+                  </div>
+                </form>
+
+                <details style={{ marginTop: 4 }}>
+                  <summary style={{ cursor: 'pointer', fontSize: 12.5, fontWeight: 600, color: 'var(--text-secondary)' }}>
+                    Show ready-to-paste SQL Schema (tables + RLS permissions)
+                  </summary>
+                  <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                    <button type="button" className="btn btn-sm" style={{ alignSelf: 'flex-start' }} onClick={handleCopySql}>
+                      {sqlCopied ? <Check size={13} /> : <Copy size={13} />}
+                      {sqlCopied ? 'Copied SQL' : 'Copy SQL Schema'}
+                    </button>
+                    <div className="code-block">{schemaSql}</div>
+                  </div>
+                </details>
+              </>
             )}
 
-            <details style={{ marginTop: 4 }}>
-              <summary style={{ cursor: 'pointer', fontSize: 12.5, fontWeight: 600, color: 'var(--text-secondary)' }}>
-                Show ready-to-paste SQL Schema (tables + RLS permissions)
-              </summary>
-              <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <button type="button" className="btn btn-sm" style={{ alignSelf: 'flex-start' }} onClick={handleCopySql}>
-                  {sqlCopied ? <Check size={13} /> : <Copy size={13} />}
-                  {sqlCopied ? 'Copied SQL' : 'Copy SQL Schema'}
-                </button>
-                <div className="code-block">{schemaSql}</div>
-              </div>
-            </details>
+            {configSource === 'file' && (
+              <details style={{ marginTop: 2 }}>
+                <summary style={{ cursor: 'pointer', fontSize: 12, fontWeight: 500, color: 'var(--text-muted)' }}>
+                  Advanced: change cloud project or view SQL schema
+                </summary>
+                <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  <form onSubmit={handleConnect} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    <div className="field">
+                      <label htmlFor="sb-url-input">Project URL</label>
+                      <input
+                        id="sb-url-input"
+                        className="input"
+                        placeholder="https://your-project.supabase.co"
+                        value={sbUrl}
+                        onChange={(e) => setSbUrl(e.target.value)}
+                      />
+                    </div>
+                    <div className="field">
+                      <label htmlFor="sb-key-input">Anon / Publishable Key</label>
+                      <input
+                        id="sb-key-input"
+                        className="input"
+                        placeholder="sb_publishable_... or eyJhbGciOi..."
+                        value={sbKey}
+                        onChange={(e) => setSbKey(e.target.value)}
+                      />
+                    </div>
+                    <button type="submit" className="btn btn-sm" style={{ alignSelf: 'flex-start' }}>
+                      Override connection
+                    </button>
+                  </form>
+                  <button type="button" className="btn btn-sm" style={{ alignSelf: 'flex-start' }} onClick={handleCopySql}>
+                    {sqlCopied ? <Check size={13} /> : <Copy size={13} />}
+                    {sqlCopied ? 'Copied SQL' : 'Copy SQL Schema'}
+                  </button>
+                  <div className="code-block">{schemaSql}</div>
+                </div>
+              </details>
+            )}
           </div>
 
           {/* Backup & Export */}

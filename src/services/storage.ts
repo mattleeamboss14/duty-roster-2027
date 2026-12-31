@@ -111,13 +111,20 @@ export function loadLocalSupabaseConfig(): SupabaseConfig | null {
   return null;
 }
 
+function normalizeSupabaseUrl(raw: string): string {
+  return raw
+    .trim()
+    .replace(/\/rest\/v1\/?$/i, '')
+    .replace(/\/+$/, '');
+}
+
 export function saveLocalSupabaseConfig(cfg: SupabaseConfig | null): void {
   if (!cfg || !cfg.url.trim() || !cfg.anonKey.trim()) {
     window.localStorage.removeItem(KEYS.supabaseConfig);
     return;
   }
   writeJson(KEYS.supabaseConfig, {
-    url: cfg.url.trim().replace(/\/+$/, ''),
+    url: normalizeSupabaseUrl(cfg.url),
     anonKey: cfg.anonKey.trim(),
   });
 }
@@ -130,7 +137,7 @@ export async function resolveSupabaseConfig(): Promise<{
   const envKey = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim();
   if (envUrl && envKey) {
     return {
-      config: { url: envUrl.replace(/\/+$/, ''), anonKey: envKey },
+      config: { url: normalizeSupabaseUrl(envUrl), anonKey: envKey },
       source: 'env',
     };
   }
@@ -141,7 +148,7 @@ export async function resolveSupabaseConfig(): Promise<{
       const data = (await res.json()) as Partial<SupabaseConfig>;
       if (data.url?.trim() && data.anonKey?.trim()) {
         return {
-          config: { url: data.url.trim().replace(/\/+$/, ''), anonKey: data.anonKey.trim() },
+          config: { url: normalizeSupabaseUrl(data.url), anonKey: data.anonKey.trim() },
           source: 'file',
         };
       }

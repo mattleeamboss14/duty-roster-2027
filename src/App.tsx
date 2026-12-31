@@ -282,16 +282,39 @@ export default function App() {
     };
   }, [sbClient, authUser, refreshCloudGroups]);
 
-  // Handle unique invite link in URL hash (#/group/<code>)
+  // Handle unique invite link in URL hash (#/group/<code>) and preserve across magic-link auth
   useEffect(() => {
+    const PENDING_KEY = 'duty_roster_pending_invite_v1';
+
     const checkHash = async () => {
-      const code = parseInviteHash();
+      const hashCode = parseInviteHash();
+      if (hashCode) {
+        try {
+          window.localStorage.setItem(PENDING_KEY, hashCode);
+        } catch {
+          // Ignore storage error
+        }
+      }
+      const hasAuthCallback = window.location.hash.includes('access_token=');
+      const savedCode = (() => {
+        try {
+          return window.localStorage.getItem(PENDING_KEY);
+        } catch {
+          return null;
+        }
+      })();
+      const code = hashCode ?? (isSignedIn && !hasAuthCallback ? savedCode : null);
       if (!code) return;
       setSection('groups');
 
       const matchingLocal = localGroups.find((g) => g.inviteCode === code);
       const matchingCloud = cloudGroups.find((g) => g.inviteCode === code);
       if (isSignedIn && matchingCloud) {
+        try {
+          window.localStorage.removeItem(PENDING_KEY);
+        } catch {
+          // Ignore storage error
+        }
         setActiveGroupId(matchingCloud.id);
         return;
       }
@@ -596,6 +619,11 @@ export default function App() {
     }
     try {
       const joined = await joinGroupByInvite(sbClient, inviteCode);
+      try {
+        window.localStorage.removeItem('duty_roster_pending_invite_v1');
+      } catch {
+        // Ignore storage error
+      }
       await refreshCloudGroups();
       setActiveGroupId(joined.id);
       setPendingInvite(null);
