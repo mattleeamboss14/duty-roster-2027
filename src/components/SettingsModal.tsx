@@ -6,6 +6,7 @@ import {
   Download,
   LogOut,
   Moon,
+  Smartphone,
   Sun,
   Upload,
   X,
@@ -413,6 +414,27 @@ export function SettingsModal({
                   Clear sample entries & start blank
                 </button>
               </div>
+            )}
+          </div>
+
+          {/* Install on iPhone Home Screen */}
+          <div className="slot-editor-card">
+            <strong style={{ fontSize: 13, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <Smartphone size={14} />
+              Add to iPhone Home Screen
+            </strong>
+            {window.matchMedia?.('(display-mode: standalone)').matches ||
+            (navigator as Navigator & { standalone?: boolean }).standalone ? (
+              <p style={{ margin: 0, fontSize: 12.5, color: 'var(--success)' }}>
+                Installed! You're already running Duty Roster as a full-screen app.
+              </p>
+            ) : (
+              <p style={{ margin: 0, fontSize: 12.5, color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                Open this page in <strong>Safari</strong> on iPhone → tap the{' '}
+                <strong>Share</strong> button (square with arrow pointing up) → tap{' '}
+                <strong>Add to Home Screen</strong> → tap <strong>Add</strong>. It launches
+                full-screen like a native app with its own icon and offline caching.
+              </p>
             )}
           </div>
         </div>

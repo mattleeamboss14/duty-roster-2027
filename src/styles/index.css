@@ -1669,7 +1669,10 @@ button {
 @media (max-width: 768px) {
   .topbar {
     flex-wrap: wrap;
-    padding: 10px 12px;
+    padding: calc(10px + env(safe-area-inset-top, 0px))
+      calc(12px + env(safe-area-inset-right, 0px))
+      10px
+      calc(12px + env(safe-area-inset-left, 0px));
     gap: 8px;
   }
 
@@ -1689,7 +1692,10 @@ button {
   }
 
   .main-content {
-    padding: 12px 10px 36px;
+    padding: 12px
+      calc(10px + env(safe-area-inset-right, 0px))
+      calc(36px + env(safe-area-inset-bottom, 0px))
+      calc(10px + env(safe-area-inset-left, 0px));
   }
 
   .date-nav-title {
@@ -1735,11 +1741,48 @@ button {
     justify-content: center;
   }
 
+  .overlay.center {
+    align-items: flex-end;
+    padding: 0;
+  }
+
   .drawer {
     width: 100%;
-    height: min(88vh, 720px);
+    height: min(88dvh, 740px);
     border-left: none;
     border-top: 1px solid var(--border);
     border-radius: 16px 16px 0 0;
   }
+
+  .modal,
+  .modal.wide {
+    width: 100%;
+    max-height: 90dvh;
+    border-radius: 16px 16px 0 0;
+    border-bottom: none;
+  }
+
+  .panel-footer {
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .toast {
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Prevent iOS Safari from zooming in when tapping text fields */
+  .input,
+  .textarea,
+  .select,
+  .share-url-input {
+    font-size: 16px;
+  }
+}
+
+button,
+.day-cell,
+.matrix-cell,
+.slot-row {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }

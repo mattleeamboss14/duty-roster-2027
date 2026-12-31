@@ -160,9 +160,13 @@ export default function App() {
   const isSignedIn = Boolean(sbClient && authUser);
   const groups = isSignedIn ? cloudGroups : localGroups;
 
-  // Apply theme
+  // Apply theme & sync iOS/browser status bar color
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
+    const meta = document.getElementById('meta-theme-color');
+    if (meta) {
+      meta.setAttribute('content', theme === 'dark' ? '#151b23' : '#ffffff');
+    }
     saveTheme(theme);
   }, [theme]);
 
